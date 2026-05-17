@@ -1,0 +1,102 @@
+[
+  {
+    "word": "elephant",
+    "syllables": ["el", "e", "phant"],
+    "definition": "A very large animal with a long trunk and big ears."
+  },
+  {
+    "word": "butterfly",
+    "syllables": ["but", "ter", "fly"],
+    "definition": "An insect with colorful wings."
+  },
+  {
+    "word": "baseball",
+    "syllables": ["base", "ball"],
+    "definition": "A game played with a bat and ball."
+  },
+  {
+    "word": "computer",
+    "syllables": ["com", "pu", "ter"],
+    "definition": "An electronic machine that stores and processes data."
+  },
+  {
+    "word": "telephone",
+    "syllables": ["tel", "e", "phone"],
+    "definition": "A device used to talk with someone far away."
+  },
+  {
+    "word": "dinosaur",
+    "syllables": ["di", "no", "saur"],
+    "definition": "A giant reptile that lived long ago."
+  },
+  {
+    "word": "umbrella",
+    "syllables": ["um", "brel", "la"],
+    "definition": "A folding cover used to stay dry in the rain."
+  },
+  {
+    "word": "adventure",
+    "syllables": ["ad", "ven", "ture"],
+    "definition": "An exciting and sometimes dangerous experience."
+  },
+  {
+    "word": "bicycle",
+    "syllables": ["bi", "cy", "cle"],
+    "definition": "A vehicle with two wheels that you pedal."
+  },
+  {
+    "word": "chocolate",
+    "syllables": ["choc", "o", "late"],
+    "definition": "A sweet brown treat made from cocoa beans."
+  },
+  {
+    "word": "hospital",
+    "syllables": ["hos", "pi", "tal"],
+    "definition": "A place where doctors and nurses help sick people."
+  },
+  {
+    "word": "volcano",
+    "syllables": ["vol", "ca", "no"],
+    "definition": "A mountain that can erupt with hot lava."
+  },
+  {
+    "word": "triangle",
+    "syllables": ["tri", "an", "gle"],
+    "definition": "A shape with three sides and three corners."
+  },
+  {
+    "word": "calendar",
+    "syllables": ["cal", "en", "dar"],
+    "definition": "A chart showing the days, weeks, and months of a year."
+  },
+  {
+    "word": "dictionary",
+    "syllables": ["dic", "tion", "a", "ry"],
+    "definition": "A book that lists words and their meanings."
+  },
+  {
+    "word": "favorite",
+    "syllables": ["fa", "vor", "ite"],
+    "definition": "The one you like the most."
+  },
+  {
+    "word": "grateful",
+    "syllables": ["grate", "ful"],
+    "definition": "Feeling thankful for something."
+  },
+  {
+    "word": "incredible",
+    "syllables": ["in", "cred", "i", "ble"],
+    "definition": "Amazing or hard to believe."
+  },
+  {
+    "word": "knowledge",
+    "syllables": ["knowl", "edge"],
+    "definition": "Information and understanding gained through experience."
+  },
+  {
+    "word": "library",
+    "syllables": ["li", "brar", "y"],
+    "definition": "A building full of books you can borrow."
+  }
+]
