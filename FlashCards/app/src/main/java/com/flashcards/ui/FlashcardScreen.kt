@@ -402,13 +402,15 @@ fun BuildSequenceDisplay(viewModel: FlashcardViewModel) {
 
 @Composable
 fun ResultScreen(viewModel: FlashcardViewModel) {
+    val failed = viewModel.challengeMistakes >= 3 && viewModel.challengeScore == 0
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
             .aspectRatio(1f),
         shape = RoundedCornerShape(24.dp),
         colors = CardDefaults.cardColors(
-            containerColor = MaterialTheme.colorScheme.tertiaryContainer
+            containerColor = if (failed) MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.tertiaryContainer
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
     ) {
@@ -420,19 +422,36 @@ fun ResultScreen(viewModel: FlashcardViewModel) {
             verticalArrangement = Arrangement.Center
         ) {
             Text(
-                text = if (viewModel.challengeMistakes == 0) "Perfect!" else "Good job!",
+                text = when {
+                    failed -> "Keep practicing!"
+                    viewModel.challengeMistakes == 0 -> "Perfect!"
+                    else -> "Good job!"
+                },
                 style = MaterialTheme.typography.headlineMedium,
                 fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onTertiaryContainer
+                color = if (failed) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onTertiaryContainer
             )
 
             Spacer(modifier = Modifier.height(16.dp))
 
+            if (failed) {
+                val card = viewModel.currentCard
+                if (card != null) {
+                    Text(
+                        text = card.syllables.joinToString("-"),
+                        style = MaterialTheme.typography.headlineSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                    Spacer(modifier = Modifier.height(8.dp))
+                }
+            }
+
             Text(
-                text = "+${viewModel.challengeScore} points",
+                text = if (failed) "0 points" else "+${viewModel.challengeScore} points",
                 style = MaterialTheme.typography.displaySmall,
                 fontWeight = FontWeight.ExtraBold,
-                color = MaterialTheme.colorScheme.primary
+                color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary
             )
 
             if (viewModel.challengeMistakes > 0) {
@@ -440,7 +459,7 @@ fun ResultScreen(viewModel: FlashcardViewModel) {
                 Text(
                     text = "${viewModel.challengeMistakes} mistake${if (viewModel.challengeMistakes == 1) "" else "s"}",
                     style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.error
+                    color = if (failed) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.error
                 )
             }
 

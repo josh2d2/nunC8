@@ -169,6 +169,9 @@ class FlashcardViewModel(application: Application) : AndroidViewModel(applicatio
             lastWrongTileId = tile.id
             lastCorrectTileId = -1
             challengeMistakes++
+            if (challengeMistakes >= 3) {
+                phase = CardPhase.RESULT
+            }
         }
     }
 
