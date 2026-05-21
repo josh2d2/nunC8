@@ -223,13 +223,14 @@ fun ReviewControls(viewModel: FlashcardViewModel) {
         Button(
             onClick = { viewModel.startChallenge() },
             modifier = Modifier.fillMaxWidth(),
+            enabled = allRevealed,
             shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.secondary
             )
         ) {
             Text(
-                text = "Start Spelling Challenge",
+                text = if (allRevealed) "Start Spelling Challenge" else "Reveal all syllables first",
                 modifier = Modifier.padding(vertical = 8.dp),
                 style = MaterialTheme.typography.titleMedium
             )
