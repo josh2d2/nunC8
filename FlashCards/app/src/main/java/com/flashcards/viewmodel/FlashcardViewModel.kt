@@ -50,6 +50,12 @@ class FlashcardViewModel(application: Application) : AndroidViewModel(applicatio
     var challengeMistakes by mutableIntStateOf(0)
         private set
 
+    var lastWrongTileId by mutableIntStateOf(-1)
+        private set
+
+    var lastCorrectTileId by mutableIntStateOf(-1)
+        private set
+
     val challengeScore: Int
         get() = maxOf(0, 60 - challengeMistakes * 20)
 
@@ -152,17 +158,30 @@ class FlashcardViewModel(application: Application) : AndroidViewModel(applicatio
         if (nextIndex >= card.syllables.size) return
 
         if (tile.text == card.syllables[nextIndex]) {
+            lastCorrectTileId = tile.id
+            lastWrongTileId = -1
             selectedTiles = selectedTiles + tile
             if (selectedTiles.size == card.syllables.size) {
                 score += challengeScore
                 phase = CardPhase.RESULT
             }
         } else {
+            lastWrongTileId = tile.id
+            lastCorrectTileId = -1
             challengeMistakes++
         }
     }
 
+    fun clearTileFeedback() {
+        lastWrongTileId = -1
+        lastCorrectTileId = -1
+    }
+
     fun nextCardFromResult() {
         drawNextCard()
+    }
+
+    fun abandonChallenge() {
+        phase = CardPhase.RESULT
     }
 }

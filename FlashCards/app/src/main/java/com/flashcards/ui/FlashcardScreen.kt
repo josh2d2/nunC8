@@ -1,5 +1,6 @@
 package com.flashcards.ui
 
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
@@ -243,6 +244,13 @@ fun ChallengeScreen(viewModel: FlashcardViewModel) {
     val card = viewModel.currentCard ?: return
     val availableOptions = viewModel.challengeOptions.filter { it !in viewModel.selectedTiles }
 
+    LaunchedEffect(viewModel.lastWrongTileId, viewModel.lastCorrectTileId) {
+        if (viewModel.lastWrongTileId != -1 || viewModel.lastCorrectTileId != -1) {
+            kotlinx.coroutines.delay(300)
+            viewModel.clearTileFeedback()
+        }
+    }
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -296,9 +304,11 @@ fun ChallengeScreen(viewModel: FlashcardViewModel) {
                 maxItemsInEachRow = 4
             ) {
                 availableOptions.forEach { tile ->
-                    SyllableOptionButton(tile = tile, onClick = {
-                        viewModel.selectChallengeTile(tile)
-                    })
+                    SyllableOptionButton(
+                        tile = tile,
+                        isWrong = tile.id == viewModel.lastWrongTileId,
+                        onClick = { viewModel.selectChallengeTile(tile) }
+                    )
                 }
             }
         }
@@ -306,11 +316,26 @@ fun ChallengeScreen(viewModel: FlashcardViewModel) {
 }
 
 @Composable
-fun SyllableOptionButton(tile: SyllableTile, onClick: () -> Unit) {
+fun SyllableOptionButton(tile: SyllableTile, isWrong: Boolean, onClick: () -> Unit) {
+    val containerColor by animateColorAsState(
+        targetValue = if (isWrong) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+        animationSpec = tween(150),
+        label = "tileColor"
+    )
+    val contentColor by animateColorAsState(
+        targetValue = if (isWrong) MaterialTheme.colorScheme.onError else MaterialTheme.colorScheme.onPrimary,
+        animationSpec = tween(150),
+        label = "tileContentColor"
+    )
+
     Button(
         onClick = onClick,
         shape = RoundedCornerShape(12.dp),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = containerColor,
+            contentColor = contentColor
+        )
     ) {
         Text(
             text = tile.text,
@@ -324,6 +349,7 @@ fun SyllableOptionButton(tile: SyllableTile, onClick: () -> Unit) {
 fun BuildSequenceDisplay(viewModel: FlashcardViewModel) {
     val card = viewModel.currentCard ?: return
     val total = card.syllables.size
+    val lastCorrectIndex = viewModel.selectedTiles.size - 1
 
     Row(
         horizontalArrangement = Arrangement.Center,
@@ -331,15 +357,26 @@ fun BuildSequenceDisplay(viewModel: FlashcardViewModel) {
     ) {
         for (i in 0 until total) {
             if (i < viewModel.selectedTiles.size) {
+                val isNewest = i == lastCorrectIndex && viewModel.lastCorrectTileId != -1
+                val bgColor by animateColorAsState(
+                    targetValue = if (isNewest) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
+                    animationSpec = tween(200),
+                    label = "seqColor"
+                )
+                val fgColor by animateColorAsState(
+                    targetValue = if (isNewest) MaterialTheme.colorScheme.onTertiary else MaterialTheme.colorScheme.onPrimary,
+                    animationSpec = tween(200),
+                    label = "seqFgColor"
+                )
                 Surface(
                     shape = RoundedCornerShape(8.dp),
-                    color = MaterialTheme.colorScheme.primary,
+                    color = bgColor,
                     modifier = Modifier.padding(4.dp)
                 ) {
                     Text(
                         text = viewModel.selectedTiles[i].text,
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
-                        color = MaterialTheme.colorScheme.onPrimary,
+                        color = fgColor,
                         fontWeight = FontWeight.Bold,
                         style = MaterialTheme.typography.titleMedium
                     )
