@@ -15,8 +15,10 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.flashcards.viewmodel.CardPhase
 import com.flashcards.viewmodel.FlashcardViewModel
 import com.flashcards.viewmodel.FlashcardViewModelFactory
+import com.flashcards.viewmodel.SyllableTile
 
 @Composable
 fun FlashcardScreen() {
@@ -39,11 +41,19 @@ fun FlashcardScreen() {
         Spacer(modifier = Modifier.height(32.dp))
 
         card?.let {
-            FlashcardFace(viewModel)
-
-            Spacer(modifier = Modifier.height(32.dp))
-
-            ControlButtons(viewModel)
+            when (viewModel.phase) {
+                CardPhase.REVIEW -> {
+                    FlashcardFace(viewModel)
+                    Spacer(modifier = Modifier.height(32.dp))
+                    ReviewControls(viewModel)
+                }
+                CardPhase.CHALLENGE -> {
+                    ChallengeScreen(viewModel)
+                }
+                CardPhase.RESULT -> {
+                    ResultScreen(viewModel)
+                }
+            }
         }
     }
 }
@@ -171,7 +181,7 @@ fun SyllableDisplay(revealed: String, hidden: String) {
 }
 
 @Composable
-fun ControlButtons(viewModel: FlashcardViewModel) {
+fun ReviewControls(viewModel: FlashcardViewModel) {
     val card = viewModel.currentCard ?: return
     val allRevealed = viewModel.revealedSyllables >= card.syllables.size
 
@@ -211,7 +221,7 @@ fun ControlButtons(viewModel: FlashcardViewModel) {
         Spacer(modifier = Modifier.height(8.dp))
 
         Button(
-            onClick = { viewModel.drawNextCard() },
+            onClick = { viewModel.startChallenge() },
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(16.dp),
             colors = ButtonDefaults.buttonColors(
@@ -219,10 +229,195 @@ fun ControlButtons(viewModel: FlashcardViewModel) {
             )
         ) {
             Text(
-                text = "Next Card →",
+                text = "Start Spelling Challenge",
                 modifier = Modifier.padding(vertical = 8.dp),
                 style = MaterialTheme.typography.titleMedium
             )
+        }
+    }
+}
+
+@Composable
+fun ChallengeScreen(viewModel: FlashcardViewModel) {
+    val card = viewModel.currentCard ?: return
+    val availableOptions = viewModel.challengeOptions.filter { it !in viewModel.selectedTiles }
+
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .aspectRatio(1f),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.secondaryContainer
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = "Spell it out!",
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onSecondaryContainer
+            )
+
+            Text(
+                text = "Tap the syllables in order",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSecondaryContainer.copy(alpha = 0.7f)
+            )
+
+            // Build sequence display
+            BuildSequenceDisplay(viewModel)
+
+            // Mistakes indicator
+            if (viewModel.challengeMistakes > 0) {
+                Text(
+                    text = "Mistakes: ${viewModel.challengeMistakes}",
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Bold
+                )
+            } else {
+                Spacer(modifier = Modifier.height(24.dp))
+            }
+
+            // Options grid
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+                maxItemsInEachRow = 4
+            ) {
+                availableOptions.forEach { tile ->
+                    SyllableOptionButton(tile = tile, onClick = {
+                        viewModel.selectChallengeTile(tile)
+                    })
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun SyllableOptionButton(tile: SyllableTile, onClick: () -> Unit) {
+    Button(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp)
+    ) {
+        Text(
+            text = tile.text,
+            fontWeight = FontWeight.Bold,
+            style = MaterialTheme.typography.titleMedium
+        )
+    }
+}
+
+@Composable
+fun BuildSequenceDisplay(viewModel: FlashcardViewModel) {
+    val card = viewModel.currentCard ?: return
+    val total = card.syllables.size
+
+    Row(
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        for (i in 0 until total) {
+            if (i < viewModel.selectedTiles.size) {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(4.dp)
+                ) {
+                    Text(
+                        text = viewModel.selectedTiles[i].text,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        color = MaterialTheme.colorScheme.onPrimary,
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+            } else {
+                Surface(
+                    shape = RoundedCornerShape(8.dp),
+                    color = MaterialTheme.colorScheme.outline.copy(alpha = 0.3f),
+                    modifier = Modifier.padding(4.dp)
+                ) {
+                    Text(
+                        text = "?",
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                        color = MaterialTheme.colorScheme.outline,
+                        fontWeight = FontWeight.Bold,
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ResultScreen(viewModel: FlashcardViewModel) {
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .aspectRatio(1f),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.tertiaryContainer
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center
+        ) {
+            Text(
+                text = if (viewModel.challengeMistakes == 0) "Perfect!" else "Good job!",
+                style = MaterialTheme.typography.headlineMedium,
+                fontWeight = FontWeight.Bold,
+                color = MaterialTheme.colorScheme.onTertiaryContainer
+            )
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            Text(
+                text = "+${viewModel.challengeScore} points",
+                style = MaterialTheme.typography.displaySmall,
+                fontWeight = FontWeight.ExtraBold,
+                color = MaterialTheme.colorScheme.primary
+            )
+
+            if (viewModel.challengeMistakes > 0) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "${viewModel.challengeMistakes} mistake${if (viewModel.challengeMistakes == 1) "" else "s"}",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+
+            Spacer(modifier = Modifier.height(32.dp))
+
+            Button(
+                onClick = { viewModel.nextCardFromResult() },
+                shape = RoundedCornerShape(16.dp)
+            ) {
+                Text(
+                    text = "Next Card →",
+                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+                    style = MaterialTheme.typography.titleMedium
+                )
+            }
         }
     }
 }
