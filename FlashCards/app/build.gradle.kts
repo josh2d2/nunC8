@@ -37,6 +37,14 @@ android {
     composeOptions {
         kotlinCompilerExtensionVersion = "1.5.8"
     }
+
+    applicationVariants.all {
+        outputs.all {
+            val output = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
+            val appName = "nunC8-flashcards"
+            output.outputFileName = "${appName}-${name}-${versionName}.apk"
+        }
+    }
 }
 
 dependencies {
