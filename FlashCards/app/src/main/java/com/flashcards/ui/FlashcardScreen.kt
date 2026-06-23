@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalLayoutApi::class)
+
 package com.flashcards.ui
 
 import androidx.compose.animation.animateColorAsState
